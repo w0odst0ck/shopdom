@@ -48,9 +48,11 @@ jobs:
         env:
           SHOPDOM_NODE_PATH: ${{ github.workspace }}/node_modules
         run: |
+          python -m venv "$RUNNER_TEMP/shopdom-venv"
+          source "$RUNNER_TEMP/shopdom-venv/bin/activate"
           python -m pip install --upgrade pip
           python -m pip install uv
-          uv pip install --system -e python/
+          uv pip install -e python/
           python - <<'PY'
           from pathlib import Path
 
@@ -71,16 +73,16 @@ jobs:
           print(f"python bridge smoke ok: {len(rows)} search rows")
           PY
 
-      - name: Publish to npm
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
       - name: Build Python distributions
         run: |
           python -m pip install build twine
           python -m build python/
           twine check python/dist/*
+
+      - name: Publish to npm
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Publish to PyPI
         run: twine upload python/dist/*

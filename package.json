@@ -15,7 +15,12 @@
   "files": [
     "src/",
     "dist/",
-    "python/",
+    "python/src/shopdom/*.py",
+    "python/src/shopdom/_dist/*",
+    "python/pyproject.toml",
+    "python/README.md",
+    "python/MANIFEST.in",
+    "python/build-check.sh",
     "LICENSE"
   ],
   "scripts": {

@@ -303,6 +303,9 @@ class _NodeServer:
         worker.join(timeout)
 
         if worker.is_alive():
+            # The daemon reader stays blocked on readline() of the dead
+            # pipe; it dies with the process once reset() closes the fds,
+            # and any late append is simply ignored (result is discarded).
             self._reset_locked()
             raise ShopdomError(f"node timed out after {timeout:.0f}s")
 
@@ -351,6 +354,11 @@ class _NodeServer:
             if proc.stdin is not None:
                 proc.stdin.close()
         except Exception:  # noqa: BLE001 - cleanup must not mask the real error
+            pass
+        try:
+            if proc.stdout is not None:
+                proc.stdout.close()
+        except Exception:  # noqa: BLE001 - unblocks a reader stuck in readline
             pass
         try:
             proc.kill()
