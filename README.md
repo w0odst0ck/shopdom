@@ -1,27 +1,40 @@
-# ph-parsers
+# shopdom
 
-商品页 DOM 解析器库 —— zkh / 1688(alibaba) / jd(jingdong) 三平台，单一真源。
+电商商品页 DOM 解析库 —— 一份源码，三种运行环境。通用公共资产：Node、Python、浏览器扩展直接复用，不绑定任何特定项目。
 
-一份 JS 源码，三种交付形态：
+内置平台：zkh / 1688(alibaba) / jd(jingdong)。
 
-| 消费者 | 渠道 | 接法 |
+| 环境 | 安装 | 用法 |
 |---|---|---|
-| Python | `pip install ph-parsers` | Node 常驻子进程桥（JSONL） |
-| Node | `npm install ph-parsers` | `require('ph-parsers')` |
-| 浏览器扩展 | 构建产物 `dist/ph-parsers.iife.js` | `<script>` 全局 `PHParsers` |
+| Python | `pip install shopdom` | Node 常驻子进程桥（JSONL 协议） |
+| Node | `npm install shopdom` | `require('shopdom')` / `import from 'shopdom'` |
+| 浏览器扩展 | 构建产物 `dist/shopdom.iife.js` | `<script>` 引入，全局 `Shopdom` |
 
-## 设计原则（继承自 PageHarvest shared/）
+## 设计原则
 
 - **解析器纯逻辑**：只吃 HTML 字符串，不碰网络、不碰浏览器 API（jsdom 模拟 DOM）
-- **调度与加载分离**：`dispatch-core` 只管「识别平台 / 判可信 / 路由」，解析器怎么被加载（Node vm / 浏览器 script 标签）由各宿主注入 —— 这是同一个调度逻辑能跑在三种环境的前提
-- **不抛异常契约**：解析失败返回 `{ ok: false, ... }`，调用方决定降级路径
-- **映射收口**：平台字段 → 统一字段（`mapping.js`），三平台一条线
+- **调度与加载分离**：`dispatch` 只管「识别平台 / 判可信 / 路由」，解析器怎么被加载（Node import / 浏览器 script 标签）由各宿主注入 —— 同一份调度逻辑跑在三种环境
+- **不抛异常契约**：解析失败返回空结果而不是异常，降级路径由调用方决定
+- **映射收口**：平台字段 → 统一字段（`mapping`），多平台一条线
+
+## 使用（Node）
+
+```js
+import { detectPlatform, parseDetail, withDomParser } from 'shopdom';
+import { JSDOM } from 'jsdom';
+
+const dom = new JSDOM('');
+const dispatch = withDomParser(dom.window.DOMParser);
+
+const platform = dispatch.detectPlatform(html);        // 'zkh' | 'alibaba' | 'jingdong' | null
+const result = dispatch.parseDetailSafe(platform, html); // { ok, detail, reason }
+```
 
 ## 开发
 
 ```bash
 npm install        # jsdom
-npm test          # node --test，全平台对拍
+npm test          # node --test，全平台解析测试
 ```
 
 ## 目录
@@ -34,10 +47,11 @@ src/
     jingdong/index.mjs
     shared/dom.mjs
   dispatch.mjs      # REGISTRY + 可信度检查 + 路由（注入式）
-  mapping.mjs
-dist/               # 构建产物（CI 生成，提交供直接引用）
-  ph-parsers.node.cjs
-  ph-parsers.iife.js
+  mapping.mjs       # 平台字段 → 统一字段
+  index.mjs         # 入口
+dist/               # 构建产物（CI 生成）
+  shopdom.node.cjs
+  shopdom.iife.js
 python/             # PyPI 包装（wheel 内嵌 dist + 桥）
 ```
 
@@ -46,3 +60,5 @@ python/             # PyPI 包装（wheel 内嵌 dist + 桥）
 - 单一真源 = `src/`，`dist/` 由 CI 生成；手改 dist 无效
 - 语义化版本：解析规则变更（选择器、字段口径）至少 minor
 - CHANGELOG.md 记每个版本的解析行为变化
+
+MIT License.

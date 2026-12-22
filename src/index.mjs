@@ -1,5 +1,5 @@
 /**
- * ph-parsers 公共入口
+ * shopdom 公共入口
  *
  * 只做模块聚合：平台识别、详情/搜索解析、字段映射与三个解析器的命名导出。
  * 解析器保持纯逻辑，DOMParser 由宿主环境提供（Node 侧用 jsdom 注入）。
@@ -73,7 +73,7 @@ export function parseDetail(platform, html) {
   }
 }
 
-const PHParsers = {
+const Shopdom = {
   VERSION,
   ZKHParser,
   AlibabaParser,
@@ -84,4 +84,4 @@ const PHParsers = {
   parseDetailSafe,
 };
 
-export default PHParsers;
+export default Shopdom;

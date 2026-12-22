@@ -1,14 +1,14 @@
 {
-  "name": "ph-parsers",
+  "name": "shopdom",
   "version": "0.1.0",
   "description": "Product-page DOM parsers for zkh / 1688 / jd — single source, delivered to Node, Python (PyPI) and browser extensions.",
   "type": "module",
-  "main": "dist/ph-parsers.node.cjs",
+  "main": "dist/shopdom.node.cjs",
   "module": "src/index.mjs",
   "exports": {
     ".": {
       "import": "./src/index.mjs",
-      "require": "./dist/ph-parsers.node.cjs"
+      "require": "./dist/shopdom.node.cjs"
     }
   },
   "files": [
@@ -34,7 +34,7 @@
   "author": "w0odst0ck",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@ssh.github.com:443/w0odst0ck/ph-parsers.git"
+    "url": "git+https://github.com/w0odst0ck/shopdom.git"
   },
   "engines": {
     "node": ">=18"

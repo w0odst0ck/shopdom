@@ -166,7 +166,7 @@ function loadParser(platform, DOMParserCtor) {
       globalThis.DOMParser = DOMParserCtor;
     } else if (globalThis.DOMParser !== DOMParserCtor) {
       console.warn(
-        '[ph-parsers] DOMParser is already injected; keeping the existing constructor',
+        '[shopdom] DOMParser is already injected; keeping the existing constructor',
       );
     }
   }

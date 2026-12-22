@@ -1,7 +1,7 @@
 /**
  * ESM 入口与注入式调度测试
  *
- * 守住 ph-parsers 自己的公开面：VERSION、三个解析器命名导出、
+ * 守住 shopdom 自己的公开面：VERSION、三个解析器命名导出、
  * detectPlatform/parseSearch/parseDetail，以及 createDispatch 的注入签名。
  */
 
