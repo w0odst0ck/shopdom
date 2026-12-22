@@ -350,16 +350,21 @@ class _NodeServer:
         self._proc = None
         if proc is None:
             return
-        try:
-            if proc.stdin is not None:
-                proc.stdin.close()
-        except Exception:  # noqa: BLE001 - cleanup must not mask the real error
-            pass
-        try:
-            if proc.stdout is not None:
-                proc.stdout.close()
-        except Exception:  # noqa: BLE001 - unblocks a reader stuck in readline
-            pass
+        # Close the underlying fd first: Python-level close() on a
+        # BufferedReader can hang if another thread holds its lock inside
+        # readline(); os.close() bypasses that and unblocks the reader.
+        # The wrappers then see a closed fd; their close() is skipped.
+        for stream in (proc.stdin, proc.stdout):
+            if stream is None:
+                continue
+            try:
+                os.close(stream.fileno())
+            except OSError:
+                pass
+            try:
+                stream.close()
+            except OSError:
+                pass
         try:
             proc.kill()
             proc.wait(timeout=5)
