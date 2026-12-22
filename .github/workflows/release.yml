@@ -34,7 +34,7 @@ jobs:
         run: npm ci
 
       - name: Run Node tests
-        run: npm test
+        run: node --test "tests/*.test.mjs"
 
       - name: Build Node bundles
         run: node tools/build.mjs
