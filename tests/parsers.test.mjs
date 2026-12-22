@@ -10,6 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 
 import * as dispatch from '../src/dispatch.mjs';
@@ -19,8 +20,9 @@ const DOMParserCtor = new JSDOM('').window.DOMParser;
 // 解析器只依赖全局 DOMParser，测试侧用 jsdom 注入。
 globalThis.DOMParser = DOMParserCtor;
 
-// 样本只读引用 PageHarvest 仓库，复制测试时不搬 fixtures。
-const PH_ROOT = '/home/zzz/workspace/projects/PageHarvest';
+// Fixtures are copied into this repo so tests do not depend on a local checkout.
+const HERE = import.meta.dirname ?? fileURLToPath(new URL('.', import.meta.url));
+const FIXTURES = join(HERE, 'fixtures');
 
 // ─────────────────────────────────────────────
 // 调度层
@@ -138,8 +140,14 @@ const fixture = process.env.PAGEFIXTURE;
 
 // 没有真实样本时直接不注册（而不是注册后 skip），保持测试统计干净。
 if (fixture && existsSync(fixture)) {
-  test('真实震坤行搜索页：解析结果干净', () => {
-    const html = readFileSync(fixture, 'utf8');
+  test('真实震坤行搜索页：解析结果干净', (t) => {
+    let html;
+    try {
+      html = readFileSync(fixture, 'utf8');
+    } catch {
+      t.skip('PAGEFIXTURE is not readable');
+      return;
+    }
     const parser = dispatch.loadParser('zkh', DOMParserCtor);
     const items = parser.parseSearch(html);
 
@@ -321,13 +329,18 @@ test('parseDetailSafe 对未知平台返回原因而不是抛错', () => {
   assert.match(r.reason || '', /no parser/);
 });
 
-test('1688 详情页 SKU 价格能取到', () => {
+test('1688 详情页 SKU 价格能取到', (t) => {
   // 踩过的坑：先收只有名字的规格按钮（price 设 0），
   // 后面带价格的同名规格会被去重挡掉，最终所有价格都是 0。
   // 修复后带价格的优先，颜色这类没单价的补在后面。
-  const parser = dispatch.loadParser('alibaba', new JSDOM('').window.DOMParser);
-  const fixture = join(PH_ROOT, 'apps/web/assets/test/test_detail.html');
-  const html = readFileSync(fixture, 'utf8');
+  const parser = dispatch.loadParser('alibaba', DOMParserCtor);
+  let html;
+  try {
+    html = readFileSync(join(FIXTURES, 'test_detail.html'), 'utf8');
+  } catch {
+    t.skip('tests/fixtures/test_detail.html is missing');
+    return;
+  }
   const detail = parser.parseDetail(html);
 
   const priced = (detail.sku_variants || []).filter((v) => v.price > 0);

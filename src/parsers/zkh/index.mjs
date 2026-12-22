@@ -36,6 +36,9 @@ const ZKHParser = (() => {
     return (priceArea && paramArea) || (priceArea && skuNumber);
   }
 
+  // NOTE: 'goods-item-wrap-new' is also a detection marker in jingdong.
+  // zkh precedence comes from dispatch platformFromUrl / caller URL context.
+  // Changing this marker is a semantic change, so keep it as-is.
   function isSearchPage(html) {
     return html.includes('goods-item-wrap-new') ||
            html.includes('/search?keywords=') ||
@@ -69,6 +72,9 @@ const ZKHParser = (() => {
 
   // ── HTML 工具 ──
 
+  // NOTE: local text/attr intentionally differ from shared/dom.mjs: this
+  // version trims only the edges and does not normalize internal whitespace.
+  // Keep the local implementation to preserve parser semantics.
   function text(el) {
     return el ? el.textContent.trim() : '';
   }

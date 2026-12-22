@@ -147,15 +147,28 @@ const PARSERS = {
 };
 
 /**
- * 按平台取解析器（保持旧 Node 侧签名）。
- * 传入 DOMParserCtor 时注入全局 DOMParser，解析器本身只依赖纯 DOM。
+ * Get the parser for a platform (keeps the legacy Node-side signature).
+ *
+ * The parsers read the process-wide `globalThis.DOMParser` inside parseHtml,
+ * so this function may inject `DOMParserCtor` when no DOMParser exists yet.
+ * Injection is one-way and idempotent: once set, the global stays for the
+ * lifetime of the process and is never replaced. If a different constructor
+ * is passed afterwards, a warning is emitted and the already injected one is
+ * still used (fail-safe).
+ *
  * @param {string} platform
  * @param {Function} [DOMParserCtor]
  * @returns {object|null}
  */
 function loadParser(platform, DOMParserCtor) {
   if (typeof DOMParserCtor === 'function') {
-    globalThis.DOMParser = DOMParserCtor;
+    if (typeof globalThis.DOMParser === 'undefined') {
+      globalThis.DOMParser = DOMParserCtor;
+    } else if (globalThis.DOMParser !== DOMParserCtor) {
+      console.warn(
+        '[ph-parsers] DOMParser is already injected; keeping the existing constructor',
+      );
+    }
   }
   return PARSERS[platform] || null;
 }
