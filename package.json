@@ -1,0 +1,48 @@
+{
+  "name": "ph-parsers",
+  "version": "0.1.0",
+  "description": "Product-page DOM parsers for zkh / 1688 / jd — single source, delivered to Node, Python (PyPI) and browser extensions.",
+  "type": "module",
+  "main": "dist/ph-parsers.node.cjs",
+  "module": "src/index.mjs",
+  "exports": {
+    ".": {
+      "import": "./src/index.mjs",
+      "require": "./dist/ph-parsers.node.cjs"
+    }
+  },
+  "files": [
+    "src/",
+    "dist/",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/",
+    "build": "node tools/build.mjs",
+    "prepublishOnly": "npm test && npm run build"
+  },
+  "keywords": [
+    "parser",
+    "dom",
+    "jsdom",
+    "e-commerce",
+    "zkh",
+    "1688",
+    "jd"
+  ],
+  "license": "MIT",
+  "author": "w0odst0ck",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@ssh.github.com:443/w0odst0ck/ph-parsers.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "jsdom": "^27.0.0"
+  },
+  "peerDependencies": {
+    "jsdom": ">=22"
+  }
+}

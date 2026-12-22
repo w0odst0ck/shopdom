@@ -1,0 +1,17 @@
+# 构建产物（CI 生成）
+dist/
+
+# 依赖
+node_modules/
+
+# Python 打包
+*.egg-info/
+build/
+python/ph_parsers.egg-info/
+__pycache__/
+*.pyc
+
+# 本地
+.env
+.DS_Store
+*.log
