@@ -2,6 +2,7 @@
   "name": "shopdom",
   "version": "0.1.0",
   "description": "Product-page DOM parsers for zkh / 1688 / jd — single source, delivered to Node, Python (PyPI) and browser extensions.",
+  "//": "Version must stay in sync across package.json, src/index.mjs, python/pyproject.toml and python/src/shopdom/_bridge.py; the npm and PyPI releases always ship the same version.",
   "type": "module",
   "main": "dist/shopdom.node.cjs",
   "module": "src/index.mjs",
@@ -14,12 +15,12 @@
   "files": [
     "src/",
     "dist/",
+    "python/",
     "LICENSE"
   ],
   "scripts": {
     "test": "node --test tests/",
-    "build": "node tools/build.mjs",
-    "prepublishOnly": "npm test && npm run build"
+    "build": "node tools/build.mjs"
   },
   "keywords": [
     "parser",
@@ -40,6 +41,7 @@
     "node": ">=18"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "jsdom": "^27.0.0"
   },
   "peerDependencies": {

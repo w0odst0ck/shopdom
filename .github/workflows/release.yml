@@ -1,0 +1,89 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build, test and publish npm + PyPI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          # The package targets Node 18+, but releases are built and
+          # published with the current LTS to keep the toolchain current.
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Run Node tests
+        run: npm test
+
+      - name: Build Node bundles
+        run: node tools/build.mjs
+
+      - name: Stage JS bundle inside the Python package
+        run: |
+          mkdir -p python/src/shopdom/_dist
+          cp dist/shopdom.node.cjs dist/shopdom.iife.js python/src/shopdom/_dist/
+
+      - name: Smoke test the Python bridge
+        env:
+          SHOPDOM_NODE_PATH: ${{ github.workspace }}/node_modules
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install uv
+          uv pip install --system -e python/
+          python - <<'PY'
+          from pathlib import Path
+
+          import shopdom
+
+          assert shopdom.VERSION == "0.1.0", shopdom.VERSION
+          assert shopdom.is_available(), "node or dist missing"
+
+          html = Path("tests/fixtures/test_search.html").read_text(encoding="utf-8")
+          assert shopdom.detect_platform(html) == "alibaba"
+
+          detail_html = Path("tests/fixtures/test_detail.html").read_text(encoding="utf-8")
+          detail = shopdom.parse_detail(detail_html)
+          assert detail and detail.get("title"), "parse_detail returned no title"
+
+          rows = shopdom.parse_search(html)
+          assert rows, "parse_search returned no rows"
+          print(f"python bridge smoke ok: {len(rows)} search rows")
+          PY
+
+      - name: Publish to npm
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Build Python distributions
+        run: |
+          python -m pip install build twine
+          python -m build python/
+          twine check python/dist/*
+
+      - name: Publish to PyPI
+        run: twine upload python/dist/*
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_TOKEN }}

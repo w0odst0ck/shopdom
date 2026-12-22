@@ -11,6 +11,12 @@ python/ph_parsers.egg-info/
 __pycache__/
 *.pyc
 
+# Python 包构建产物（由 tools/build.mjs 复制进来，不进 git）
+python/src/shopdom/_dist/
+python/dist/
+python/.venv/
+.uv-cache/
+
 # 本地
 .env
 .DS_Store

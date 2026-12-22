@@ -1,0 +1,2 @@
+recursive-include src/shopdom/_dist *
+include README.md
