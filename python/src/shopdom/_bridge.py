@@ -350,26 +350,19 @@ class _NodeServer:
         self._proc = None
         if proc is None:
             return
-        # Close the underlying fd first: Python-level close() on a
-        # BufferedReader can hang if another thread holds its lock inside
-        # readline(); os.close() bypasses that and unblocks the reader.
-        # The wrappers then see a closed fd; their close() is skipped.
-        for stream in (proc.stdin, proc.stdout):
-            if stream is None:
-                continue
-            try:
-                os.close(stream.fileno())
-            except OSError:
-                pass
-            try:
-                stream.close()
-            except OSError:
-                pass
+        # Kill the child first: the OS closes its pipe ends, so a reader
+        # blocked in readline() gets EOF before the Python streams close.
         try:
             proc.kill()
             proc.wait(timeout=5)
         except Exception:  # noqa: BLE001 - cleanup must not mask the real error
             pass
+        for stream in (proc.stdin, proc.stdout, proc.stderr):
+            try:
+                if stream is not None:
+                    stream.close()
+            except Exception:  # noqa: BLE001 - cleanup must not mask the real error
+                pass
 
     def shutdown(self) -> None:
         with self._lock:
