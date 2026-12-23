@@ -79,10 +79,11 @@ jobs:
           python -m build python/
           twine check python/dist/*
 
-      - name: Publish to npm
+      - name: Publish to npm (non-blocking; npm 2FA not enrolled yet)
         run: npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        continue-on-error: true
 
       - name: Publish to PyPI
         run: twine upload python/dist/*
